@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكيمياء التحليلية - الفصل الخامس: تفاعلات ومعايرات الترسيب</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        english: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        /* التنسيق الخاص بالنصوص والمعادلات الإنجليزية */
+        .en-text {
+            font-family: 'Inter', sans-serif;
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+        .chem-formula {
+            font-family: 'Inter', sans-serif;
+            direction: ltr;
+            display: inline-block;
+            font-weight: 600;
+        }
+        /* تأثير انتقال ناعم لظهور الإجابات */
+        .answer-panel {
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+        .answer-panel.hidden-panel {
+            display: none;
+        }
+        .answer-panel.visible-panel {
+            display: block;
+            animation: fadeInSlide 0.35s ease-out forwards;
+        }
+        @keyframes fadeInSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* شريط تمرير مخصص */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16">
+
+    <!-- الشريط العلوي الثابت (Header & Controls) -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 text-center sm:text-right">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white flex items-center justify-center shadow-md shrink-0">
+                    <!-- أيقونة دورق كيميائي SVG -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.172a2 2 0 01-.586 1.414l-4.828 4.828A2 2 0 004 15.828V19a2 2 0 002 2h12a2 2 0 002-2v-3.172a2 2 0 00-.586-1.414l-4.828-4.828A2 2 0 0114 8.172V3" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">
+                        الكيمياء التحليلية — الفصل الخامس
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium en-text">
+                        Chapter 5: Precipitation Reactions and Titrations
+                    </p>
+                </div>
+            </div>
+
+            <!-- أزرار التحكم العامة وشريط التقدم -->
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                <div class="bg-slate-100 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 border border-slate-200">
+                    تم كشف: <span id="revealedCount" class="text-brand-600 font-extrabold">0</span> / <span id="totalCount">0</span> خطوة
+                </div>
+                <button onclick="toggleAllAnswers(true)" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    <span>إظهار الكل</span>
+                </button>
+                <button onclick="toggleAllAnswers(false)" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-800 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                    </svg>
+                    <span>إخفاء الكل</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+
+        <!-- بطاقة القوانين الأساسية القابلة للطي (Key Formulas Reference Card) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <button onclick="toggleFormulas()" class="w-full px-5 py-4 bg-gradient-to-l from-slate-900 to-slate-800 text-white flex items-center justify-between text-right cursor-pointer">
+                <div class="flex items-center gap-3">
+                    <span class="bg-amber-400/20 text-amber-300 border border-amber-400/30 p-2 rounded-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold">ملخص القوانين والعلاقات الأساسية (<span class="en-text">Key Formulas</span>)</h2>
+                        <p class="text-xs text-slate-300">اضغط لفتح أو إغلاق مرجع القوانين السريع قبل حل المسائل</p>
+                    </div>
+                </div>
+                <svg id="formulasChevron" class="w-5 h-5 text-slate-300 transform transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+
+            <div id="formulasContent" class="p-5 bg-slate-50 border-t border-slate-200">
+                <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                    <table class="w-full text-sm text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                <th class="py-3 px-4 font-bold w-1/3">المفهوم (<span class="en-text">Equilibrium Concept</span>)</th>
+                                <th class="py-3 px-4 font-bold">العلاقات الحاكمة وشروط الترسيب (<span class="en-text">Governing Relationships</span>)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-3.5 px-4 font-bold text-brand-700">
+                                    الذوبانية المولارية
+                                    <div class="text-xs text-slate-500 en-text font-normal">Molar Solubility (s)</div>
+                                </td>
+                                <td class="py-3.5 px-4 space-y-1.5">
+                                    <div class="en-text text-slate-800 bg-slate-100 px-3 py-1.5 rounded-lg inline-block m-0.5">
+                                        AB(s) ⇌ A<sup>+</sup> + B<sup>−</sup> &nbsp;⇒&nbsp; <strong>K<sub>sp</sub> = s<sup>2</sup></strong>
+                                    </div>
+                                    <div class="en-text text-slate-800 bg-slate-100 px-3 py-1.5 rounded-lg inline-block m-0.5">
+                                        A<sub>2</sub>B(s) ⇌ 2A<sup>+</sup> + B<sup>2−</sup> &nbsp;⇒&nbsp; <strong>K<sub>sp</sub> = 4s<sup>3</sup></strong>
+                                    </div>
+                                    <div class="en-text text-slate-800 bg-slate-100 px-3 py-1.5 rounded-lg inline-block m-0.5">
+                                        AB<sub>3</sub>(s) ⇌ A<sup>3+</sup> + 3B<sup>−</sup> &nbsp;⇒&nbsp; <strong>K<sub>sp</sub> = 27s<sup>4</sup></strong>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-3.5 px-4 font-bold text-brand-700">
+                                    معيار حاصل الأيونات
+                                    <div class="text-xs text-slate-500 en-text font-normal">Ion Product (Q<sub>sp</sub>) Criterion</div>
+                                </td>
+                                <td class="py-3.5 px-4 space-y-1">
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+                                            <span class="en-text">Q<sub>sp</sub> &lt; K<sub>sp</sub></span> : غير مشبع (لا يتكون راسب)
+                                        </span>
+                                        <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
+                                            <span class="en-text">Q<sub>sp</sub> = K<sub>sp</sub></span> : محلول مشبع (بداية الترسيب)
+                                        </span>
+                                        <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 text-xs font-semibold">
+                                            <span class="en-text">Q<sub>sp</sub> &gt; K<sub>sp</sub></span> : فوق مشبع (يتكون راسب)
+                                        </span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-3.5 px-4 font-bold text-brand-700">
+                                    معايرات الفضة
+                                    <div class="text-xs text-slate-500 en-text font-normal">Argentometric Titrations</div>
+                                </td>
+                                <td class="py-3.5 px-4 space-y-2 text-xs sm:text-sm">
+                                    <div>
+                                        <span class="font-bold text-slate-800">طريقة مور (<span class="en-text">Mohr - Direct</span>):</span>
+                                        <span class="en-text text-slate-700">Ag<sup>+</sup> + Cl<sup>−</sup> → AgCl(s)</span>، الدليل: <span class="en-text font-semibold text-amber-700">CrO<sub>4</sub><sup>2−</sup></span>
+                                    </div>
+                                    <div>
+                                        <span class="font-bold text-slate-800">طريقة فولهارد (<span class="en-text">Volhard - Back</span>):</span>
+                                        معايرة الفائض من الفضة <span class="en-text text-slate-700">Excess Ag<sup>+</sup> + SCN<sup>−</sup> → AgSCN(s)</span>، الدليل: <span class="en-text font-semibold text-rose-700">Fe<sup>3+</sup></span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- حاوية المسائل التفاعلية (سيتم توليد المسائل ديناميكياً من البيانات المنظمة لضمان الدقة وسهولة التفاعل) -->
+        <div id="problemsContainer" class="space-y-8"></div>
+
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="max-w-5xl mx-auto px-4 sm:px-6 mt-12 pt-6 border-t border-slate-200 text-center text-xs text-slate-500">
+        <p>تم إعداد هذه الصفحة التفاعلية لمساعدتك على التدرب خطوة بخطوة وفهم طريقة الحل بالتفصيل — بالتوفيق!</p>
+    </footer>
+
+    <script>
+        // قاعدة بيانات المسائل الست كاملة مع تقسيم كل مطلوب إلى خطوات مستقلة وشرح عربي مفصل
+        const problemsData = [
+            {
+                id: "prob-1",
+                number: "PROBLEM 01",
+                badge: "الذوبانية المولارية",
+                titleAr: "مقارنة الذوبانية المولارية للأملاح",
+                titleEn: "Comparing Molar Solubility",
+                questionEn: "Which one of the following salts is more soluble in water? CaCO<sub>3</sub> (K<sub>sp</sub> = 2.8 × 10<sup>−9</sup>) or Ag<sub>2</sub>CO<sub>3</sub> (K<sub>sp</sub> = 8.1 × 10<sup>−12</sup>)",
+                questionAr: "أيٌّ من الملحين التاليين أكثر ذوبانية في الماء؟ كربونات الكالسيوم CaCO<sub>3</sub> أم كربونات الفضة Ag<sub>2</sub>CO<sub>3</sub>؟",
+                steps: [
+                    {
+                        id: "p1-s1",
+                        buttonLabel: "حساب الذوبانية المولارية (Molar Solubility s) لملح CaCO₃",
+                        resultLabel: "الذوبانية المولارية لـ CaCO₃",
+                        resultValue: "s = 5.29 × 10⁻⁵ M",
+                        explanation: `
+                            <p class="mb-2"><strong>لماذا استخدمنا هذا القانون؟</strong> لأن ملح <span class="chem-formula">CaCO<sub>3</sub></span> يتفكك في الماء إلى أيونين فقط (من النوع <span class="chem-formula">AB</span>):</p>
+                            <div class="bg-white p-2.5 rounded-lg border border-emerald-200 my-2 text-center chem-formula text-sm">
+                                CaCO<sub>3</sub>(s) ⇌ Ca<sup>2+</sup> + CO<sub>3</sub><sup>2−</sup>
+                            </div>
+                            <p class="mb-1">بفرض أن الذوبانية المولارية تساوي <span class="chem-formula">s</span>، يكون تركيز كل أيون يساوي <span class="chem-formula">s</span>:</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg mt-2 space-y-1">
+                                <div>K<sub>sp</sub> = [Ca<sup>2+</sup>][CO<sub>3</sub><sup>2−</sup>] = s × s = s<sup>2</sup></div>
+                                <div>s = √(K<sub>sp</sub>) = √(2.8 × 10<sup>−9</sup>) = <strong>5.29 × 10<sup>−5</sup> M</strong></div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: "p1-s2",
+                        buttonLabel: "حساب الذوبانية المولارية (Molar Solubility s) لملح Ag₂CO₃",
+                        resultLabel: "الذوبانية المولارية لـ Ag₂CO₃",
+                        resultValue: "s = 1.27 × 10⁻⁴ M",
+                        explanation: `
+                            <p class="mb-2"><strong>لماذا اختلف القانون هنا؟</strong> لأن ملح <span class="chem-formula">Ag<sub>2</sub>CO<sub>3</sub></span> يتفكك إلى <strong>3 أيونات</strong> (أيونين من الفضة وأيون كربونات واحد، من النوع <span class="chem-formula">A<sub>2</sub>B</span>):</p>
+                            <div class="bg-white p-2.5 rounded-lg border border-emerald-200 my-2 text-center chem-formula text-sm">
+                                Ag<sub>2</sub>CO<sub>3</sub>(s) ⇌ 2Ag<sup>+</sup> + CO<sub>3</sub><sup>2−</sup>
+                            </div>
+                            <p class="mb-1">بالتالي يكون <span class="chem-formula">[Ag<sup>+</sup>] = 2s</span> و <span class="chem-formula">[CO<sub>3</sub><sup>2−</sup>] = s</span>، ونعوض في معادلة <span class="chem-formula">K<sub>sp</sub></span>:</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg mt-2 space-y-1">
+                                <div>K<sub>sp</sub> = (2s)<sup>2</sup> × (s) = 4s<sup>3</sup></div>
+                                <div>s<sup>3</sup> = (8.1 × 10<sup>−12</sup>) / 4 = 2.025 × 10<sup>−12</sup></div>
+                                <div>s = ∛(2.025 × 10<sup>−12</sup>) = 1.265 × 10<sup>−4</sup> M ≈ <strong>1.27 × 10<sup>−4</sup> M</strong></div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: "p1-s3",
+                        buttonLabel: "المقارنة والقرار النهائي (أي الملحين أكثر ذوبانية؟)",
+                        resultLabel: "الملح الأكثر ذوبانية",
+                        resultValue: "Ag₂CO₃ is more soluble in water",
+                        explanation: `
+                            <p class="mb-2"><strong>تنبيه هام جداً في الامتحانات:</strong> لا يجوز مقارنة قيم <span class="chem-formula">K<sub>sp</sub></span> مباشرة إلا إذا كان للملحين <strong>نفس عدد الأيونات</strong> الناتجة عند التفكك!</p>
+                            <p class="mb-2">رغم أن قيمة <span class="chem-formula">K<sub>sp</sub></span> لملح <span class="chem-formula">Ag<sub>2</sub>CO<sub>3</sub></span> (<span class="chem-formula">8.1 × 10<sup>−12</sup></span>) أصغر رقمياً من <span class="chem-formula">CaCO<sub>3</sub></span> (<span class="chem-formula">2.8 × 10<sup>−9</sup></span>)، إلا أن المقارنة الصحيحة تكون بقيم الذوبانية المولارية (<span class="chem-formula">s</span>):</p>
+                            <div class="bg-white p-3 rounded-lg border border-emerald-200 text-center font-bold text-slate-800">
+                                <span class="chem-formula text-emerald-700">1.27 × 10<sup>−4</sup> M (Ag<sub>2</sub>CO<sub>3</sub>) &gt; 5.29 × 10<sup>−5</sup> M (CaCO<sub>3</sub>)</span>
+                                <div class="text-xs text-slate-600 mt-1">إذن ملح كربونات الفضة (Ag<sub>2</sub>CO<sub>3</sub>) هو الأكثر ذوبانية في الماء.</div>
+                            </div>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "prob-2",
+                number: "PROBLEM 02",
+                badge: "مثال محاضرة • الترسيب الانتقائي",
+                titleAr: "حساب الـ pH اللازم لبدء ترسيب هيدروكسيد الحديد (III)",
+                titleEn: "Selective Hydroxide Precipitation",
+                questionEn: "What pH is required to just start precipitation of Fe(III) hydroxide from a 0.1 M FeCl<sub>3</sub> solution? (K<sub>sp</sub> = 4 × 10<sup>−38</sup>)",
+                questionAr: "ما هي قيمة الأس الهيدروجيني (pH) المطلوبة لبدء ترسيب هيدروكسيد الحديد الثلاثي Fe(OH)<sub>3</sub> من محلول كلوريد الحديديك FeCl<sub>3</sub> تركيزه 0.1 M؟",
+                steps: [
+                    {
+                        id: "p2-s1",
+                        buttonLabel: "حساب تركيز أيون الهيدروكسيد [OH⁻] اللازم لبدء الترسيب",
+                        resultLabel: "تركيز [OH⁻] عند بداية الترسيب",
+                        resultValue: "[OH⁻] = 7.37 × 10⁻¹³ M",
+                        explanation: `
+                            <p class="mb-2"><strong>فكرة الحل:</strong> يبدأ الترسيب لحظياً عندما يتساوى حاصل الأيونات مع ثابت حاصل الإذابة (<span class="chem-formula">Q<sub>sp</sub> = K<sub>sp</sub></span>).</p>
+                            <p class="mb-1">معادلة تفكك الراسب <span class="chem-formula">Fe(OH)<sub>3</sub></span> هي:</p>
+                            <div class="bg-white p-2 rounded-lg border border-emerald-200 my-2 text-center chem-formula text-sm">
+                                Fe(OH)<sub>3</sub>(s) ⇌ Fe<sup>3+</sup> + 3OH<sup>−</sup>
+                            </div>
+                            <p class="mb-1">بما أن ملح <span class="chem-formula">FeCl<sub>3</sub></span> تام التأين، فإن <span class="chem-formula">[Fe<sup>3+</sup>] = 0.1 M</span>. نعوض في علاقة <span class="chem-formula">K<sub>sp</sub></span>:</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg mt-2 space-y-1">
+                                <div>K<sub>sp</sub> = [Fe<sup>3+</sup>][OH<sup>−</sup>]<sup>3</sup></div>
+                                <div>4 × 10<sup>−38</sup> = (0.1) × [OH<sup>−</sup>]<sup>3</sup></div>
+                                <div>[OH<sup>−</sup>]<sup>3</sup> = (4 × 10<sup>−38</sup>) / 0.1 = 4 × 10<sup>−37</sup></div>
+                                <div>[OH<sup>−</sup>] = ∛(4 × 10<sup>−37</sup>) = 7.368 × 10<sup>−13</sup> M ≈ <strong>7.37 × 10<sup>−13</sup> M</strong></div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: "p2-s2",
+                        buttonLabel: "حساب قيمة الـ pOH",
+                        resultLabel: "قيمة pOH للمحلول",
+                        resultValue: "pOH = 12.13",
+                        explanation: `
+                            <p class="mb-2">بعد إيجاد تركيز أيونات الهيدروكسيد <span class="chem-formula">[OH<sup>−</sup>]</span>، نأخذ اللوغاريتم السالب له لحساب <span class="chem-formula">pOH</span>:</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg space-y-1">
+                                <div>pOH = −log[OH<sup>−</sup>]</div>
+                                <div>pOH = −log(7.368 × 10<sup>−13</sup>) = <strong>12.13</strong></div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: "p2-s3",
+                        buttonLabel: "حساب قيمة الـ pH النهائية المطلوبة",
+                        resultLabel: "الأس الهيدروجيني المطلوب (pH)",
+                        resultValue: "pH = 1.87",
+                        explanation: `
+                            <p class="mb-2">نستخدم العلاقة الأساسية بين <span class="chem-formula">pH</span> و <span class="chem-formula">pOH</span> في المحاليل المائية عند 25°C:</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg space-y-1">
+                                <div>pH + pOH = 14</div>
+                                <div>pH = 14 − 12.13 = <strong>1.87</strong></div>
+                            </div>
+                            <p class="mt-2 text-xs text-slate-600">أي أنه بمجرد رفع الـ pH فوق <strong>1.87</strong> يبدأ راسب هيدروكسيد الحديد (III) البني المحمر في الظهور.</p>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "prob-3",
+                number: "PROBLEM 03",
+                badge: "مثال محاضرة • توقع الترسيب",
+                titleAr: "توقع حدوث الترسيب باستخدام حاصل الأيونات (Qsp)",
+                titleEn: "Ion Product (Qsp) Criterion",
+                questionEn: "Will BaSO<sub>4</sub> precipitate if 10 mL of 0.002 M Na<sub>2</sub>SO<sub>4</sub> is added to 100 mL of 3.2 × 10<sup>−4</sup> M BaCl<sub>2</sub>? (K<sub>sp</sub> = 1.08 × 10<sup>−10</sup>)",
+                questionAr: "هل سيترسب كبريتات الباريوم BaSO<sub>4</sub> عند إضافة 10 mL من Na<sub>2</sub>SO<sub>4</sub> بتركيز 0.002 M إلى 100 mL من BaCl<sub>2</sub> بتركيز 3.2 × 10<sup>−4</sup> M؟",
+                steps: [
+                    {
+                        id: "p3-s1",
+                        buttonLabel: "حساب تركيز أيونات الباريوم [Ba²⁺] بعد الخلط",
+                        resultLabel: "تركيز [Ba²⁺] بعد التخفيف",
+                        resultValue: "[Ba²⁺] = 2.91 × 10⁻⁴ M",
+                        explanation: `
+                            <p class="mb-2"><strong>لماذا نحسب التركيز الجديد؟</strong> لأن خلط محلولين معاً يزيد من الحجم الكلي ويؤدي إلى تخفيف كل أيون. أولاً نحسب الحجم الكلي للخليط:</p>
+                            <div class="bg-white p-2 rounded-lg border border-emerald-200 my-2 text-center chem-formula text-sm">
+                                V<sub>total</sub> = 10 mL + 100 mL = 110 mL
+                            </div>
+                            <p class="mb-1">بتطبيق قانون التخفيف (<span class="chem-formula">M<sub>1</sub>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub></span>) على أيونات الباريوم القادمة من <span class="chem-formula">BaCl<sub>2</sub></span>:</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg mt-2 space-y-1">
+                                <div>[Ba<sup>2+</sup>] = (3.2 × 10<sup>−4</sup> M × 100 mL) / 110 mL</div>
+                                <div>[Ba<sup>2+</sup>] = 2.909 × 10<sup>−4</sup> M ≈ <strong>2.91 × 10<sup>−4</sup> M</strong></div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: "p3-s2",
+                        buttonLabel: "حساب تركيز أيونات الكبريتات [SO₄²⁻] بعد الخلط",
+                        resultLabel: "تركيز [SO₄²⁻] بعد التخفيف",
+                        resultValue: "[SO₄²⁻] = 1.82 × 10⁻⁴ M",
+                        explanation: `
+                            <p class="mb-2">بنفس الطريقة نطبق قانون التخفيف على أيونات الكبريتات القادمة من <span class="chem-formula">Na<sub>2</sub>SO<sub>4</sub></span> في الحجم الكلي (110 mL):</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg space-y-1">
+                                <div>[SO<sub>4</sub><sup>2−</sup>] = (0.002 M × 10 mL) / 110 mL</div>
+                                <div>[SO<sub>4</sub><sup>2−</sup>] = 1.818 × 10<sup>−4</sup> M ≈ <strong>1.82 × 10<sup>−4</sup> M</strong></div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: "p3-s3",
+                        buttonLabel: "حساب قيمة حاصل الأيونات (Qsp)",
+                        resultLabel: "قيمة حاصل الأيونات Qsp",
+                        resultValue: "Qsp = 5.29 × 10⁻⁸",
+                        explanation: `
+                            <p class="mb-2">حاصل الأيونات <span class="chem-formula">Q<sub>sp</sub></span> يُحسب بنفس صيغة <span class="chem-formula">K<sub>sp</sub></span> ولكن باستخدام التراكيز اللحظية بعد الخلط مباشرة:</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg space-y-1">
+                                <div>Q<sub>sp</sub> = [Ba<sup>2+</sup>][SO<sub>4</sub><sup>2−</sup>]</div>
+                                <div>Q<sub>sp</sub> = (2.909 × 10<sup>−4</sup>) × (1.818 × 10<sup>−4</sup>) = 5.289 × 10<sup>−8</sup> ≈ <strong>5.29 × 10<sup>−8</sup></strong></div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: "p3-s4",
+                        buttonLabel: "النتيجة النهائية (هل يتكون راسب أم لا؟)",
+                        resultLabel: "القرار النهائي",
+                        resultValue: "نعم، يتكون راسب (Precipitate forms)",
+                        explanation: `
+                            <p class="mb-2">نقارن قيمة <span class="chem-formula">Q<sub>sp</sub></span> المحسوبة مع قيمة <span class="chem-formula">K<sub>sp</sub></span> المعطاة في المسألة:</p>
+                            <div class="bg-white p-3 rounded-lg border border-emerald-200 text-center space-y-1">
+                                <div class="chem-formula text-rose-700 font-bold">Q<sub>sp</sub> (5.29 × 10<sup>−8</sup>) &gt; K<sub>sp</sub> (1.08 × 10<sup>−10</sup>)</div>
+                                <p class="text-xs sm:text-sm text-slate-700">بما أن حاصل الأيونات أكبر من ثابت حاصل الإذابة، فإن المحلول <strong>فوق مشبع (Supersaturated)</strong> وبالتالي <strong>يتكون راسب أبيض من BaSO<sub>4</sub></strong>.</p>
+                            </div>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "prob-4",
+                number: "PROBLEM 04",
+                badge: "منحنيات المعايرة",
+                titleAr: "حساب قيم pCl خلال مراحل معايرة الترسيب",
+                titleEn: "Precipitation Titration Curve (pCl)",
+                questionEn: "Find the pCl in a 20 mL of a 0.10 M Cl<sup>−</sup> solution after addition of 0, 10, 20, and 30 mL of 0.10 M AgNO<sub>3</sub> (K<sub>sp</sub> = 1.0 × 10<sup>−10</sup>)",
+                questionAr: "احسب قيمة pCl في 20 mL من محلول أيونات الكلوريد Cl<sup>−</sup> تركيزه 0.10 M بعد إضافة حجوم مختلفة (0، 10، 20، 30 mL) من محلول نترات الفضة AgNO<sub>3</sub> تركيزه 0.10 M.",
+                steps: [
+                    {
+                        id: "p4-s1",
+                        buttonLabel: "حساب قيمة pCl عند إضافة 0 mL من AgNO₃ (قبل بدء المعايرة)",
+                        resultLabel: "قيمة pCl عند 0 mL",
+                        resultValue: "pCl = 1.00",
+                        explanation: `
+                            <p class="mb-2"><strong>المرحلة الأولى (قبل الإضافة):</strong> لم يتم إضافة أي قطرة من <span class="chem-formula">AgNO<sub>3</sub></span> بعد، لذا يعتمد تركيز الكلوريد على المحلول الأصلي فقط:</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg space-y-1">
+                                <div>[Cl<sup>−</sup>] = 0.10 M</div>
+                                <div>pCl = −log[Cl<sup>−</sup>] = −log(0.10) = <strong>1.00</strong></div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: "p4-s2",
+                        buttonLabel: "حساب قيمة pCl عند إضافة 10 mL من AgNO₃ (قبل نقطة التكافؤ)",
+                        resultLabel: "قيمة pCl عند 10 mL",
+                        resultValue: "pCl = 1.48",
+                        explanation: `
+                            <p class="mb-2"><strong>المرحلة الثانية (قبل نقطة التكافؤ - فائض من Cl<sup>−</sup>):</strong> نحسب عدد المللي مولات (<span class="chem-formula">mmol = M × V<sub>mL</sub></span>) لتحديد المتبقي بدون ترسيب:</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg space-y-1">
+                                <div>Initial mmol Cl<sup>−</sup> = 20 mL × 0.10 M = 2.0 mmol</div>
+                                <div>Added mmol Ag<sup>+</sup> = 10 mL × 0.10 M = 1.0 mmol</div>
+                                <div>Remaining mmol Cl<sup>−</sup> = 2.0 − 1.0 = 1.0 mmol</div>
+                                <div>Total Volume (V<sub>total</sub>) = 20 + 10 = 30 mL</div>
+                                <div>[Cl<sup>−</sup>] = 1.0 mmol / 30 mL = 0.0333 M</div>
+                                <div>pCl = −log(0.0333) = <strong>1.48</strong></div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: "p4-s3",
+                        buttonLabel: "حساب قيمة pCl عند إضافة 20 mL من AgNO₃ (عند نقطة التكافؤ)",
+                        resultLabel: "قيمة pCl عند 20 mL",
+                        resultValue: "pCl = 5.00",
+                        explanation: `
+                            <p class="mb-2"><strong>المرحلة الثالثة (نقطة التكافؤ - Equivalence Point):</strong></p>
+                            <p class="mb-2">هنا <span class="chem-formula">mmol Ag<sup>+</sup> = 20 × 0.10 = 2.0 mmol</span>، وهو يساوي تماماً <span class="chem-formula">mmol Cl<sup>−</sup></span> الابتدائية. تم ترسيب كل الكلوريد على هيئة <span class="chem-formula">AgCl(s)</span>، والمصدر الوحيد لأيونات <span class="chem-formula">Cl<sup>−</sup></span> في المحلول هو التفكك الجزئي للراسب:</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg space-y-1">
+                                <div>[Ag<sup>+</sup>] = [Cl<sup>−</sup>] = √(K<sub>sp</sub>)</div>
+                                <div>[Cl<sup>−</sup>] = √(1.0 × 10<sup>−10</sup>) = 1.0 × 10<sup>−5</sup> M</div>
+                                <div>pCl = −log(1.0 × 10<sup>−5</sup>) = <strong>5.00</strong></div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: "p4-s4",
+                        buttonLabel: "حساب قيمة pCl عند إضافة 30 mL من AgNO₃ (بعد نقطة التكافؤ)",
+                        resultLabel: "قيمة pCl عند 30 mL",
+                        resultValue: "pCl = 8.70",
+                        explanation: `
+                            <p class="mb-2"><strong>المرحلة الرابعة (بعد نقطة التكافؤ - فائض من Ag<sup>+</sup>):</strong></p>
+                            <p class="mb-2">أصبح لدينا فائض من أيونات الفضة <span class="chem-formula">Ag<sup>+</sup></span> بمقدار 10 mL زائدة، فنحسب تركيز <span class="chem-formula">[Ag<sup>+</sup>]</span> أولاً ثم نستخدم ثابت <span class="chem-formula">K<sub>sp</sub></span> لإيجاد <span class="chem-formula">[Cl<sup>−</sup>]</span>:</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg space-y-1">
+                                <div>Excess mmol Ag<sup>+</sup> = (30 − 20) mL × 0.10 M = 1.0 mmol</div>
+                                <div>Total Volume (V<sub>total</sub>) = 20 + 30 = 50 mL</div>
+                                <div>[Ag<sup>+</sup>] = 1.0 mmol / 50 mL = 0.02 M</div>
+                                <div>[Cl<sup>−</sup>] = K<sub>sp</sub> / [Ag<sup>+</sup>] = (1.0 × 10<sup>−10</sup>) / 0.02 = 5.0 × 10<sup>−9</sup> M</div>
+                                <div>pCl = −log(5.0 × 10<sup>−9</sup>) = <strong>8.70</strong></div>
+                            </div>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "prob-5",
+                number: "PROBLEM 05",
+                badge: "طريقة مور • المعايرة المباشرة",
+                titleAr: "تقدير تركيز الكلوريد بطريقة مور (Mohr Method)",
+                titleEn: "Mohr Method (Direct Titration)",
+                questionEn: "Find the concentration of chloride in a 25 mL solution to which few drops of K<sub>2</sub>CrO<sub>4</sub> were added, if the end point required 20 mL of 0.10 M AgNO<sub>3</sub>.",
+                questionAr: "احسب تركيز أيون الكلوريد في 25 mL من محلول أُضيف إليه بضع قطرات من دليل كرومات البوتاسيوم K<sub>2</sub>CrO<sub>4</sub>، إذا علمت أن نقطة النهاية تطلبت 20 mL من محلول AgNO<sub>3</sub> تركيزه 0.10 M.",
+                steps: [
+                    {
+                        id: "p5-s1",
+                        buttonLabel: "حساب عدد مللي مولات (أو مولات) AgNO₃ المتفاعلة",
+                        resultLabel: "كمية AgNO₃ المتفاعلة",
+                        resultValue: "2.0 mmol (أو 0.002 mol)",
+                        explanation: `
+                            <p class="mb-2"><strong>معادلة التفاعل في طريقة مور:</strong> يتفاعل أيون الفضة مع أيون الكلوريد بنسبة مولية <span class="chem-formula">1 : 1</span> لتكوين راسب أبيض من <span class="chem-formula">AgCl</span> (وعند تمام التفاعل تتكون أول قطرة راسب أحمر طوبي من <span class="chem-formula">Ag<sub>2</sub>CrO<sub>4</sub></span>):</p>
+                            <div class="bg-white p-2 rounded-lg border border-emerald-200 my-2 text-center chem-formula text-sm">
+                                Ag<sup>+</sup> + Cl<sup>−</sup> → AgCl(s)
+                            </div>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg space-y-1">
+                                <div>mmol AgNO<sub>3</sub> = M × V<sub>mL</sub> = 0.10 M × 20 mL = <strong>2.0 mmol</strong> (0.002 mol)</div>
+                                <div>At equivalence point: mmol Cl<sup>−</sup> = mmol AgNO<sub>3</sub> = <strong>2.0 mmol</strong></div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: "p5-s2",
+                        buttonLabel: "حساب التركيز المولاري النهائي للكلوريد (Molarity of Cl⁻)",
+                        resultLabel: "تركيز الكلوريد [Cl⁻]",
+                        resultValue: "[Cl⁻] = 0.08 M",
+                        explanation: `
+                            <p class="mb-2">بقسمة عدد مللي مولات الكلوريد على حجم العينة الأصلي (<span class="chem-formula">25 mL</span>)، أو بتطبيق قانون المعايرة المباشرة <span class="chem-formula">(M × V)<sub>Cl⁻</sub> = (M × V)<sub>AgNO₃</sub></span>:</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg space-y-1">
+                                <div>M<sub>Cl⁻</sub> = (M<sub>AgNO₃</sub> × V<sub>AgNO₃</sub>) / V<sub>Cl⁻</sub></div>
+                                <div>M<sub>Cl⁻</sub> = (0.10 M × 20 mL) / 25 mL = 2.0 / 25 = <strong>0.08 M</strong></div>
+                            </div>
+                        `
+                    }
+                ]
+            },
+            {
+                id: "prob-6",
+                number: "PROBLEM 06",
+                badge: "طريقة فولهارد • المعايرة الرجعية",
+                titleAr: "تقدير تركيز الكلوريد بطريقة فولهارد (Volhard Method)",
+                titleEn: "Volhard Method (Back-Titration)",
+                questionEn: "A 10 mL of a chloride sample was treated with 15 mL of 0.1182 M AgNO<sub>3</sub>. The excess silver was titrated with 0.101 M SCN<sup>−</sup> requiring 2.38 mL to reach the red Fe(SCN)<sup>2+</sup> end point. Find the concentration of chloride (at. wt = 35.5) in g/L.",
+                questionAr: "عولجت عينة حجمها 10 mL من الكلوريد بإضافة 15 mL من AgNO<sub>3</sub> تركيزه 0.1182 M. ثم تمت معايرة الفائض من الفضة بواسطة 0.101 M من أيونات الثيوسيانات SCN<sup>−</sup> فاستهلكت 2.38 mL للوصول إلى نقطة النهاية الحمراء Fe(SCN)<sup>2+</sup>. احسب تركيز الكلوريد بوحدة g/L (علماً بأن الوزن الذري للكلور = 35.5).",
+                steps: [
+                    {
+                        id: "p6-s1",
+                        buttonLabel: "حساب إجمالي مللي مولات AgNO₃ المضافة (Total mmol Ag⁺)",
+                        resultLabel: "إجمالي الفضة المضافة",
+                        resultValue: "1.773 mmol",
+                        explanation: `
+                            <p class="mb-2"><strong>فكرة المعايرة الرجعية (Back-Titration):</strong> نضيف كمية معلومة وزيادة من الفضة <span class="chem-formula">AgNO<sub>3</sub></span> لترسيب كل الكلوريد، ثم نعاير الجزء الزائد الذي لم يتفاعل.</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg space-y-1">
+                                <div>Total mmol Ag<sup>+</sup> = M<sub>AgNO₃</sub> × V<sub>AgNO₃</sub></div>
+                                <div>Total mmol Ag<sup>+</sup> = 0.1182 M × 15 mL = <strong>1.773 mmol</strong></div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: "p6-s2",
+                        buttonLabel: "حساب مللي مولات الفضة الزائدة (Excess mmol Ag⁺ = mmol SCN⁻)",
+                        resultLabel: "كمية الفضة الزائدة (التي لم تتفاعل مع Cl⁻)",
+                        resultValue: "0.2404 mmol",
+                        explanation: `
+                            <p class="mb-2">تتفاعل الفضة الزائدة مع الثيوسيانات بنسبة <span class="chem-formula">1 : 1</span> (<span class="chem-formula">Ag<sup>+</sup> + SCN<sup>−</sup> → AgSCN(s)</span>):</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg space-y-1">
+                                <div>Excess mmol Ag<sup>+</sup> = mmol SCN<sup>−</sup> = M<sub>SCN⁻</sub> × V<sub>SCN⁻</sub></div>
+                                <div>Excess mmol Ag<sup>+</sup> = 0.101 M × 2.38 mL = 0.24038 mmol ≈ <strong>0.2404 mmol</strong></div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: "p6-s3",
+                        buttonLabel: "حساب مللي مولات الكلوريد المتفاعلة (mmol Cl⁻)",
+                        resultLabel: "كمية الكلوريد في العينة",
+                        resultValue: "1.5326 mmol",
+                        explanation: `
+                            <p class="mb-2">الكمية التي تفاعلت فعلياً مع الكلوريد تساوي الفرق بين إجمالي الفضة المضافة والفضة الزائدة:</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg space-y-1">
+                                <div>mmol Cl<sup>−</sup> = Total mmol Ag<sup>+</sup> − Excess mmol Ag<sup>+</sup></div>
+                                <div>mmol Cl<sup>−</sup> = 1.773 − 0.24038 = 1.53262 mmol ≈ <strong>1.5326 mmol</strong></div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: "p6-s4",
+                        buttonLabel: "حساب التركيز المولاري للكلوريد (Molarity of Cl⁻)",
+                        resultLabel: "التركيز المولاري [Cl⁻]",
+                        resultValue: "0.1533 M",
+                        explanation: `
+                            <p class="mb-2">نقسم عدد مللي مولات الكلوريد على حجم عينة الكلوريد الأصلية (<span class="chem-formula">10 mL</span>):</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg space-y-1">
+                                <div>M<sub>Cl⁻</sub> = mmol Cl<sup>−</sup> / V<sub>sample (mL)</sub></div>
+                                <div>M<sub>Cl⁻</sub> = 1.53262 mmol / 10 mL = 0.15326 M ≈ <strong>0.1533 M</strong></div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: "p6-s5",
+                        buttonLabel: "تحويل التركيز النهائي إلى وحدة g/L",
+                        resultLabel: "التركيز النهائي بوحدة g/L",
+                        resultValue: "5.44 g/L",
+                        explanation: `
+                            <p class="mb-2"><strong>لماذا نضرب في الوزن الذري؟</strong> لأن المولارية (<span class="chem-formula">M</span>) وحدتها <span class="chem-formula">mol/L</span>، ولتحويلها إلى <span class="chem-formula">g/L</span> نضرب في الكتلة المولية / الوزن الذري للكلور (<span class="chem-formula">35.5 g/mol</span>):</p>
+                            <div class="en-text text-xs sm:text-sm bg-slate-900 text-slate-100 p-3 rounded-lg space-y-1">
+                                <div>Concentration (g/L) = Molarity (mol/L) × Atomic Weight (g/mol)</div>
+                                <div>Concentration (g/L) = 0.15326 mol/L × 35.5 g/mol = <strong>5.44 g/L</strong></div>
+                            </div>
+                        `
+                    }
+                ]
+            }
+        ];
+
+        // دالة بناء بطاقات المسائل والأزرار التفاعلية لكل خطوة
+        function renderProblems() {
+            const container = document.getElementById('problemsContainer');
+            let totalSteps = 0;
+
+            container.innerHTML = problemsData.map((prob, pIndex) => {
+                totalSteps += prob.steps.length;
+
+                const stepsHtml = prob.steps.map((step, sIndex) => `
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden transition-all duration-200 hover:border-brand-300">
+                        <!-- زر كشف المطلوب الخاص بهذه الخطوة فقط -->
+                        <button 
+                            type="button"
+                            id="btn-${step.id}"
+                            onclick="toggleStep('${step.id}')"
+                            aria-expanded="false"
+                            class="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-right bg-white hover:bg-brand-50/60 transition cursor-pointer group"
+                        >
+                            <div class="flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0 group-hover:bg-brand-600 group-hover:text-white transition">
+                                    ${sIndex + 1}
+                                </span>
+                                <span class="font-bold text-sm sm:text-base text-slate-800 group-hover:text-brand-800 transition">
+                                    إظهار إجابة: ${step.buttonLabel}
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-xs font-bold text-brand-600 shrink-0 bg-brand-50 px-2.5 py-1.5 rounded-lg border border-brand-200 group-hover:bg-brand-600 group-hover:text-white group-hover:border-brand-600 transition">
+                                <span id="btn-text-${step.id}">عرض الحل</span>
+                                <svg id="icon-${step.id}" class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
+                        </button>
+
+                        <!-- صندوق الإجابة والشرح التفصيلي (مخفي افتراضياً) -->
+                        <div id="panel-${step.id}" class="answer-panel hidden-panel border-t border-emerald-200 bg-emerald-50/60 p-4 sm:p-5">
+                            <!-- النتيجة الرقمية النهائية للخطوة -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 bg-white border-r-4 border-emerald-500 rounded-xl px-4 py-3 shadow-xs mb-3">
+                                <span class="text-xs sm:text-sm font-bold text-slate-600">${step.resultLabel}:</span>
+                                <span class="en-text text-base sm:text-lg font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200">
+                                    ${step.resultValue}
+                                </span>
+                            </div>
+
+                            <!-- الشرح التفصيلي (ليه وبالشرح) -->
+                            <div class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                <div class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-800 bg-emerald-100/80 px-2.5 py-1 rounded-md mb-2">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span>ليه وبالشرح:</span>
+                                </div>
+                                ${step.explanation}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                return `
+                    <article id="${prob.id}" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <!-- رأس بطاقة المسألة -->
+                        <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="en-text px-3 py-1 rounded-lg bg-brand-600 text-white text-xs font-extrabold tracking-wide shadow-xs">
+                                    ${prob.number}
+                                </span>
+                                <h3 class="text-base sm:text-lg font-extrabold text-slate-800">
+                                    ${prob.titleAr}
+                                </h3>
+                            </div>
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                ${prob.badge}
+                            </span>
+                        </div>
+
+                        <!-- نص السؤال الأصلي بالإنجليزية وترجمته -->
+                        <div class="p-5 space-y-4">
+                            <div class="rounded-xl bg-slate-900 text-white p-4 sm:p-5 shadow-inner">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-[11px] uppercase tracking-wider font-bold text-brand-300 en-text">Original Exam Question</span>
+                                    <span class="text-[11px] text-slate-400 en-text">${prob.titleEn}</span>
+                                </div>
+                                <p class="en-text text-sm sm:text-base font-medium leading-relaxed text-slate-100">
+                                    ${prob.questionEn}
+                                </p>
+                            </div>
+
+                            <div class="rounded-xl bg-brand-50/70 border border-brand-100 px-4 py-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                <span class="font-extrabold text-brand-800">ترجمة السؤال: </span>
+                                ${prob.questionAr}
+                            </div>
+
+                            <!-- قائمة المطاليب التفاعلية -->
+                            <div class="pt-2 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-xs sm:text-sm font-extrabold text-slate-600 flex items-center gap-1.5">
+                                        <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                                        </svg>
+                                        <span>خطوات ومطاليب الحل (اضغط على المطلوب لإظهار إجابته وشرحه):</span>
+                                    </h4>
+                                    <button onclick="toggleProblemSteps('${prob.id}')" class="text-xs font-bold text-slate-500 hover:text-brand-600 underline cursor-pointer">
+                                        فتح/إغلاق خطوات المسألة
+                                    </button>
+                                </div>
+                                <div class="space-y-2.5">
+                                    ${stepsHtml}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            document.getElementById('totalCount').textContent = totalSteps;
+            updateProgressCounter();
+        }
+
+        // تبديل حالة خطوة واحدة فقط
+        function toggleStep(stepId, forceState = null) {
+            const panel = document.getElementById(`panel-${stepId}`);
+            const btn = document.getElementById(`btn-${stepId}`);
+            const btnText = document.getElementById(`btn-text-${stepId}`);
+            const icon = document.getElementById(`icon-${stepId}`);
+
+            if (!panel) return;
+
+            const isCurrentlyHidden = panel.classList.contains('hidden-panel');
+            const shouldShow = forceState !== null ? forceState : isCurrentlyHidden;
+
+            if (shouldShow) {
+                panel.classList.remove('hidden-panel');
+                panel.classList.add('visible-panel');
+                btn.setAttribute('aria-expanded', 'true');
+                btnText.textContent = 'إخفاء الحل';
+                icon.classList.add('rotate-180');
+            } else {
+                panel.classList.remove('visible-panel');
+                panel.classList.add('hidden-panel');
+                btn.setAttribute('aria-expanded', 'false');
+                btnText.textContent = 'عرض الحل';
+                icon.classList.remove('rotate-180');
+            }
+
+            updateProgressCounter();
+        }
+
+        // فتح أو إغلاق جميع خطوات مسألة معينة
+        function toggleProblemSteps(probId) {
+            const prob = problemsData.find(p => p.id === probId);
+            if (!prob) return;
+
+            // إذا كانت هناك خطوة واحدة مخفية على الأقل، افتح الكل، وإلا أغلق الكل
+            const anyHidden = prob.steps.some(step => {
+                const panel = document.getElementById(`panel-${step.id}`);
+                return panel && panel.classList.contains('hidden-panel');
+            });
+
+            prob.steps.forEach(step => toggleStep(step.id, anyHidden));
+        }
+
+        // إظهار أو إخفاء جميع الإجابات في الصفحة بالكامل
+        function toggleAllAnswers(show) {
+            problemsData.forEach(prob => {
+                prob.steps.forEach(step => {
+                    toggleStep(step.id, show);
+                });
+            });
+        }
+
+        // تحديث عداد الخطوات المكشوفة في الهيدر
+        function updateProgressCounter() {
+            const visiblePanels = document.querySelectorAll('.answer-panel.visible-panel').length;
+            document.getElementById('revealedCount').textContent = visiblePanels;
+        }
+
+        // طي أو فتح بطاقة القوانين الأساسية
+        function toggleFormulas() {
+            const content = document.getElementById('formulasContent');
+            const chevron = document.getElementById('formulasChevron');
+            content.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        // تشغيل البناء عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', renderProblems);
+    </script>
+</body>
+</html>
